@@ -20,6 +20,7 @@
 		<script type="text/javascript" src="../js/jquery.imagezoom.min.js"></script>
 		<script type="text/javascript" src="../js/jquery.flexslider.js"></script>
 		<script type="text/javascript" src="../js/list.js"></script>
+		<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 	</head>
 
@@ -85,11 +86,34 @@
 										$(".jqzoom").attr('src', $(this).find("img").attr("mid"));
 										$(".jqzoom").attr('rel', $(this).find("img").attr("big"));
 									});
+									 
+									// 3D预览功能
+									$(".btn-3d-preview").click(function() {
+										$(".tb-booth").hide();
+										$(".tb-3d-preview").show();
+										init3DPreview();
+									});
+									
+									// 图片预览功能
+									$(".btn-image-preview").click(function() {
+										$(".tb-3d-preview").hide();
+										$(".tb-booth").show();
+									});
 								});
 							</script>
 
+							<div class="preview-controls" style="margin-bottom: 10px; text-align: center;">
+								<button class="btn-image-preview am-btn am-btn-default">图片预览</button>
+								<button class="btn-3d-preview am-btn am-btn-default">3D预览</button>
+							</div>
+							
 							<div class="tb-booth tb-pic tb-s310">
 								<a href="../images/01.jpg"><img src="../images/01_mid.jpg" alt="细节展示放大镜特效" rel="../images/01.jpg" class="jqzoom" /></a>
+							</div>
+							
+							<div class="tb-3d-preview" style="display: none; width: 310px; height: 310px;">
+								<!-- 3D预览将在这里渲染 -->
+								<canvas id="3d-preview-canvas"></canvas>
 							</div>
 							<ul class="tb-thumb" id="thumblist">
 								<li class="tb-selected">
@@ -1258,6 +1282,92 @@
 				</div>
 			</div>
 
+			<script type="text/javascript">
+			function init3DPreview() {
+				// 获取Canvas元素
+				const canvas = document.getElementById('3d-preview-canvas');
+				const width = canvas.offsetWidth;
+				const height = canvas.offsetHeight;
+				
+				// 创建场景
+				const scene = new THREE.Scene();
+				
+				// 创建相机
+				const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+				camera.position.z = 5;
+				
+				// 创建渲染器
+				const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+				renderer.setSize(width, height);
+				
+				// 添加光源
+				const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+				scene.add(ambientLight);
+				
+				const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+				directionalLight.position.set(1, 1, 1);
+				scene.add(directionalLight);
+				
+				// 创建一个示例几何体（这里使用一个球体代替实际的3D模型）
+				// 实际项目中应该使用GLTFLoader加载3D模型文件
+				const geometry = new THREE.SphereGeometry(1, 32, 32);
+				const texture = new THREE.TextureLoader().load('../images/01.jpg');
+				const material = new THREE.MeshStandardMaterial({ map: texture });
+				const sphere = new THREE.Mesh(geometry, material);
+				scene.add(sphere);
+				
+				// 响应鼠标交互
+				let isDragging = false;
+				let previousMousePosition = {
+					x: 0,
+					y: 0
+				};
+				
+				canvas.addEventListener('mousedown', function(e) {
+					isDragging = true;
+				});
+				
+				canvas.addEventListener('mousemove', function(e) {
+					const deltaMove = {
+						x: e.offsetX - previousMousePosition.x,
+						y: e.offsetY - previousMousePosition.y
+					};
+					
+					if (isDragging) {
+						const deltaRotationQuaternion = new THREE.Quaternion()
+							.setFromEuler(new THREE.Euler(
+								THREE.Math.degToRad(deltaMove.y * 0.5),
+								THREE.Math.degToRad(deltaMove.x * 0.5),
+								0,
+								'XYZ'
+							));
+						
+						sphere.quaternion.multiplyQuaternions(deltaRotationQuaternion, sphere.quaternion);
+					}
+					
+					previousMousePosition = {
+						x: e.offsetX,
+						y: e.offsetY
+					};
+				});
+				
+				canvas.addEventListener('mouseup', function(e) {
+					isDragging = false;
+				});
+				
+				canvas.addEventListener('wheel', function(e) {
+					camera.position.z += e.deltaY * 0.01;
+					// 限制缩放范围
+					camera.position.z = Math.max(1, Math.min(10, camera.position.z));
+				});
+				
+				// 渲染循环
+				function animate() {
+					requestAnimationFrame(animate);
+					renderer.render(scene, camera);
+				}
+				animate();
+			}
+		</script>
 	</body>
-
 </html>

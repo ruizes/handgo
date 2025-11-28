@@ -1,106 +1,60 @@
-## 简介
+# HandGo 购物商城系统
 
-~~本项目已经半年多没有碰了，得知被推荐，烂代码需要重构，本人将继续开发，也希望各位朋友指出问题！~~
+## 系统概述
+本系统是一个基于Spring Boot和Vue.js的前后端分离购物商城系统，包含商品管理、订单管理、用户管理等功能。
 
-本项目已经放弃维护
+## 新增功能：高并发秒杀系统
+本系统新增了高并发秒杀功能，支持万人同时抢购，解决了超卖和性能瓶颈问题。
 
-基于 Spring Boot，前后端分离的一个购物商城项目
+### 秒杀系统技术栈
+- 后端: Spring Boot, Spring Data JPA, Redis, MySQL
+- 前端: Vue.js, Axios
+- 部署: Docker, Docker Compose
 
-### ~~【项目施工中...欢迎 star】~~
+### 秒杀系统功能特点
+1. 商品预热：将商品信息提前加载到Redis中，提高系统性能
+2. 库存扣减：使用Redis的原子操作扣减库存，防止超卖
+3. 订单创建：使用数据库事务确保订单的一致性
+4. 限流防刷：使用Redis记录用户的秒杀记录，防止重复秒杀
+5. 高并发支持：使用Redis缓存热点数据，减轻数据库压力
 
-#### 后台截图（注意：项目正在重新开发，UI 即将更改。此图为早期版本）
+### 秒杀系统部署步骤
 
-<div style="align: center">
-<img src="./project/admin0.png"/>
-</div>
+#### 环境要求
+- Docker
+- Docker Compose
 
-#### 首页
+#### 构建和运行
+1. 克隆项目到本地
+```bash
+git clone https://github.com/your-username/handgo.git
+cd handgo
+```
 
-<div style="align: center">
-<img src="./project/front.png"/>
-</div>
+2. 构建项目
+```bash
+mvn clean package -DskipTests
+```
 
-### 本地开发运行部署
+3. 启动服务
+```bash
+docker-compose up -d
+```
 
-环境准备：
+4. 访问秒杀系统
+打开浏览器，访问http://localhost:8080/seckill.html
 
-* nodejs、npm、idea、mysql
+## 原有系统功能
+- 商品管理
+- 订单管理
+- 用户管理
+- 购物车管理
+- 支付管理
 
-* 下载 zip 直接解压或安装 git 后执行克隆命令 `git@github.com:imfing/handgo.git`
+## 技术栈
+- 后端: Spring Boot, Spring Data JPA, MySQL
+- 前端: Vue.js, Element UI
+- 部署: Docker
 
-* 其他系统
-
-    * 在 MySQL 中创建数据库 `handgo`
-
-    * 导入项目至 IDEA，将工程中的 `handgo.sql`导入 MySQL
-
-    * 运行各个系统
-
-* 后台管理系统
-
-    * 进入后台管理系统目录在命令行中输入 `npm run dev` 运行。地址为:http://localhost:8080
-
-### 开发进度
-
-<table>
-        <tr>
-            <th>系统</th>
-            <th>模块名称</th>
-            <th>地址</th>
-            <th>开发状态</th>
-        </tr>
-        <tr>
-            <th>前台首页系统</th>
-            <th>handgo-front</th>
-            <th>http://localhost:8889</th>
-            <th>60%</th>
-        </tr>
-        <tr>
-            <th>后台超级管理员系统</th>
-            <th>handgo-admin</th>
-            <th>http://localhost:8888</th>
-            <th>30%</th>
-        </tr>
-        <tr>
-            <th>个人中心系统</th>
-            <th>handgo-home</th>
-            <th>http://localhost:8893</th>
-            <th>10%</th>
-        </tr>
-        <tr>
-            <th>单点登录系统</th>
-            <th>handgo-sso</th>
-            <th>http://localhost:8892</th>
-            <th>80%</th>
-        </tr>
-        <tr>
-            <th>活动系统</th>
-            <th>\</th>
-            <th>\</th>
-            <th>未开发</th>
-        </tr>
-        <tr>
-            <th>商家管理系统</th>
-            <th>\</th>
-            <th>\</th>
-            <th>未开发</th>
-        </tr>
-        <tr>
-            <th>订单管理系统</th>
-            <th>\</th>
-            <th>\</th>
-            <th>未开发</th>
-        </tr>
-    </table>
-
-### 技术一览表
-
-* Spring 全家桶
-
-* MySQL
-
-* Freemarker
-
-* Vue 全家桶
-
-* Element
+## 作者
+[Your Name]
